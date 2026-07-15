@@ -1,0 +1,117 @@
+{#
+  Email-safe newsletter template. Rendered by tools/render_newsletter.py.
+
+  Design rules (email-client compatibility, do not violate):
+  - Inline CSS only, no <style> blocks (Outlook's Word engine strips them)
+  - Table-based layout (role="presentation"), not flexbox/grid
+  - Single column, max-width 600px
+  - Images referenced as cid:<name> (filled in by the sender), always with alt text
+  - Keep total size under ~100KB so Gmail doesn't clip the message
+
+  Expected context:
+    subject (str), preview_text (str), topic (str), date (str), intro (str, optional)
+    sections: [{heading, paragraphs: [str] (optional), bullets: [str] (optional), infographic: {cid, alt, caption} | None}]
+    cta: {text, url} | None
+    sources: [{title, url}]
+    sender_name (str), unsubscribe_url (str)
+#}
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="color-scheme" content="light">
+<title>{{ subject }}</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f2f2f2; font-family:Arial, Helvetica, sans-serif;">
+<div style="display:none; max-height:0; overflow:hidden; opacity:0;">{{ preview_text }}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2f2f2;">
+<tr>
+<td align="center" style="padding:24px 12px;">
+
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background-color:#ffffff; border-radius:8px; overflow:hidden;">
+
+  <tr>
+    <td style="background-color:#111827; padding:24px 32px;">
+      <span style="color:#ffffff; font-size:20px; font-weight:bold; font-family:Arial, Helvetica, sans-serif;">{{ topic }}</span><br>
+      <span style="color:#9ca3af; font-size:13px; font-family:Arial, Helvetica, sans-serif;">{{ date }}</span>
+    </td>
+  </tr>
+
+  {% if intro %}
+  <tr>
+    <td style="padding:28px 32px 8px 32px;">
+      <p style="margin:0; color:#1f2937; font-size:16px; line-height:24px; font-family:Arial, Helvetica, sans-serif;">{{ intro }}</p>
+    </td>
+  </tr>
+  {% endif %}
+
+  {% for section in sections %}
+  <tr>
+    <td style="padding:20px 32px 4px 32px;">
+      <h2 style="margin:0 0 8px 0; color:#111827; font-size:18px; font-family:Arial, Helvetica, sans-serif;">{{ section.heading }}</h2>
+      {% for para in section.paragraphs %}
+      <p style="margin:0 0 12px 0; color:#374151; font-size:15px; line-height:22px; font-family:Arial, Helvetica, sans-serif;">{{ para }}</p>
+      {% endfor %}
+      {% if section.bullets %}
+      <ul style="margin:0 0 12px 0; padding:0 0 0 20px; color:#374151; font-size:15px; line-height:22px; font-family:Arial, Helvetica, sans-serif;">
+        {% for bullet in section.bullets %}
+        <li style="margin:0 0 6px 0;">{{ bullet }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </td>
+  </tr>
+  {% if section.infographic %}
+  <tr>
+    <td style="padding:4px 32px 12px 32px;" align="center">
+      <img src="cid:{{ section.infographic.cid }}" alt="{{ section.infographic.alt }}" width="536" style="width:100%; max-width:536px; height:auto; display:block; border-radius:6px; border:1px solid #e5e7eb;">
+      {% if section.infographic.caption %}
+      <p style="margin:6px 0 0 0; color:#6b7280; font-size:12px; font-family:Arial, Helvetica, sans-serif;">{{ section.infographic.caption }}</p>
+      {% endif %}
+    </td>
+  </tr>
+  {% endif %}
+  {% endfor %}
+
+  {% if cta %}
+  <tr>
+    <td style="padding:12px 32px 28px 32px;" align="center">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td align="center" style="background-color:#2563eb; border-radius:6px;">
+            <a href="{{ cta.url }}" target="_blank" style="display:inline-block; padding:12px 28px; color:#ffffff; font-size:15px; font-weight:bold; text-decoration:none; font-family:Arial, Helvetica, sans-serif;">{{ cta.text }}</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  {% endif %}
+
+  {% if sources %}
+  <tr>
+    <td style="padding:16px 32px; border-top:1px solid #e5e7eb;">
+      <p style="margin:0 0 6px 0; color:#9ca3af; font-size:12px; font-family:Arial, Helvetica, sans-serif;">Sources</p>
+      {% for source in sources %}
+      <p style="margin:0 0 4px 0; font-size:12px; font-family:Arial, Helvetica, sans-serif;"><a href="{{ source.url }}" target="_blank" style="color:#2563eb; text-decoration:none;">{{ source.title }}</a></p>
+      {% endfor %}
+    </td>
+  </tr>
+  {% endif %}
+
+  <tr>
+    <td style="padding:20px 32px; background-color:#f9fafb;" align="center">
+      <p style="margin:0; color:#9ca3af; font-size:12px; font-family:Arial, Helvetica, sans-serif;">Sent by {{ sender_name }} &middot; <a href="{{ unsubscribe_url }}" style="color:#9ca3af;">Unsubscribe</a></p>
+    </td>
+  </tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>

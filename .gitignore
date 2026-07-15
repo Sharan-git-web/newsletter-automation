@@ -1,0 +1,11 @@
+.env
+.tmp/*
+!.tmp/.gitkeep
+credentials.json
+token.json
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.claude/settings.local.json
