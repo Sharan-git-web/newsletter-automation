@@ -1,4 +1,4 @@
-# newslater
+# newsletter
 
 **An AI newsletter pipeline: give it a topic, it researches it, drafts it, designs it as an email, and sends it to your subscribers — with a mandatory human approval step before anything actually goes out.**
 
@@ -51,12 +51,7 @@ Full SOP and edge-case handling live in [workflows/create_newsletter.md](workflo
 
 ## Usage
 
-**Option A — talk to Claude** (in this project directory, via Claude Code):
-- *"Write me a newsletter about \<topic\>"* → runs research through render, shows you the draft, stops
-- Ask for changes in plain language — it revises and re-renders
-- *"Send it"* → sends a test to yourself, then the real batch once you confirm it looked right
 
-**Option B — terminal only, no Claude involved:**
 ```bash
 source .venv/bin/activate
 python tools/run_newsletter.py "some topic"
